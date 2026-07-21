@@ -1,5 +1,8 @@
 package com.example.ytdlpdownloader
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
@@ -8,6 +11,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.ytdlpdownloader.databinding.FragmentHomeBinding
@@ -17,6 +22,9 @@ import com.yausername.youtubedl_android.mapper.VideoInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.Locale
+import java.util.regex.Pattern
 
 class HomeFragment : Fragment() {
 
@@ -24,6 +32,20 @@ class HomeFragment : Fragment() {
     private val binding get() = _binding!!
     private var videoInfo: VideoInfo? = null
     private var selectedFormatId: String? = null
+    private var isVideoOnly: Boolean = false
+
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            val url = binding.urlEditText.text.toString()
+            if (url.isNotEmpty() && selectedFormatId != null) {
+                startDownload(url, selectedFormatId!!)
+            }
+        } else {
+            Toast.makeText(context, "Storage permission is required to download files", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -47,12 +69,17 @@ class HomeFragment : Fragment() {
         }
 
         binding.downloadBtn.setOnClickListener {
-            val url = binding.urlEditText.text.toString()
-            if (url.isNotEmpty() && selectedFormatId != null) {
+        val url = binding.urlEditText.text.toString()
+        if (url.isNotEmpty() && selectedFormatId != null) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            } else {
                 startDownload(url, selectedFormatId!!)
             }
         }
     }
+}
 
     private fun fetchFormats(url: String) {
         binding.fetchBtn.isEnabled = false
@@ -85,7 +112,14 @@ class HomeFragment : Fragment() {
                     val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, displayList)
                     binding.formatAutoComplete.setAdapter(adapter)
                     binding.formatAutoComplete.setOnItemClickListener { _, _, position, _ ->
-                        selectedFormatId = if (position == 0) "best" else formats[position - 1].formatId
+                        if (position == 0) {
+                            selectedFormatId = "bestvideo+bestaudio/best"
+                            isVideoOnly = false
+                        } else {
+                            val format = formats[position - 1]
+                            selectedFormatId = format.formatId
+                            isVideoOnly = format.vcodec != null && format.vcodec != "none" && (format.acodec == null || format.acodec == "none")
+                        }
                         binding.downloadBtn.isEnabled = true
                         binding.statusText.text = "Selected: ${displayList[position]}"
                     }
@@ -114,17 +148,27 @@ class HomeFragment : Fragment() {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val request = YoutubeDLRequest(url)
-                val downloadDir = requireContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-                if (downloadDir != null && !downloadDir.exists()) downloadDir.mkdirs()
+                val downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                if (!downloadDir.exists()) downloadDir.mkdirs()
                 
-                request.addOption("-o", "${downloadDir?.absolutePath}/%(title)s.%(ext)s")
-                request.addOption("-f", formatId)
+                request.addOption("-o", "${downloadDir.absolutePath}/%(title)s.%(ext)s")
+                
+                val finalFormatId = if (isVideoOnly) "$formatId+bestaudio/best" else formatId
+                request.addOption("-f", finalFormatId)
+
+                val speedRegex = Pattern.compile("(\\d+\\.?\\d*)([KM]i?B/s)")
 
                 YoutubeDL.getInstance().execute(request) { progress, etaInSeconds, line ->
                     lifecycleScope.launch(Dispatchers.Main) {
                         if (progress > 0) {
                             binding.progressBar.progress = progress.toInt()
-                            binding.statusText.text = "Downloading: $progress% (ETA: ${etaInSeconds}s)"
+                            
+                            val speedMatcher = speedRegex.matcher(line)
+                            val speed = if (speedMatcher.find()) speedMatcher.group(0) else ""
+                            
+                            val formattedEta = formatEta(etaInSeconds)
+                            
+                            binding.statusText.text = "Downloading: $progress% \nSpeed: $speed | ETA: $formattedEta"
                         } else {
                             Log.d("HomeFragment", "yt-dlp: $line")
                         }
@@ -132,10 +176,21 @@ class HomeFragment : Fragment() {
                 }
 
                 withContext(Dispatchers.Main) {
-                    binding.statusText.text = "Download complete!\nSaved in: ${downloadDir?.absolutePath}"
+                    binding.statusText.text = "Download complete!\nSaved in: Downloads folder"
                     binding.downloadBtn.isEnabled = true
                     binding.fetchBtn.isEnabled = true
                     binding.progressBar.visibility = View.GONE
+                    
+                    // Save to history
+                    val title = videoInfo?.title ?: "Unknown Video"
+                    val downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                    val ext = videoInfo?.ext ?: "mp4"
+                    val file = File(downloadDir, "$title.$ext")
+                    
+                    DownloadHistoryManager.addDownload(
+                        requireContext(),
+                        DownloadItem(title, url, file.absolutePath, System.currentTimeMillis())
+                    )
                 }
             } catch (e: Exception) {
                 Log.e("HomeFragment", "Download failed", e)
@@ -147,6 +202,13 @@ class HomeFragment : Fragment() {
                 }
             }
         }
+    }
+
+    private fun formatEta(seconds: Long): String {
+        if (seconds <= 0) return "00:00"
+        val m = seconds / 60
+        val s = seconds % 60
+        return String.format(Locale.getDefault(), "%02d:%02d", m, s)
     }
 
     override fun onDestroyView() {

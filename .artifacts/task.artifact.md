@@ -1,0 +1,14 @@
+- [/] Implement JSON History Management
+    - [ ] Create DownloadItem.kt data class
+    - [ ] Create DownloadHistoryManager.kt
+- [ ] Implement File Sharing
+    - [ ] Add FileProvider to AndroidManifest.xml
+    - [ ] Create file_paths.xml resource
+- [ ] Integrate with HomeFragment
+    - [ ] Save download info on completion
+- [ ] Build Downloads UI
+    - [ ] Create item_download.xml
+    - [ ] Create DownloadsAdapter.kt
+    - [ ] Update fragment_downloads.xml
+    - [ ] Update DownloadsFragment.kt
+- [ ] Verify Build and Functionality

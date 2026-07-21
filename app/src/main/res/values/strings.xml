@@ -6,4 +6,5 @@
     <string name="download">Download</string>
     <string name="select_quality">Select Quality</string>
     <string name="enter_url_hint">Enter Video/Audio URL</string>
+    <string name="developed_by">Developed by Lubhanshu Bhardwaj</string>
 </resources>

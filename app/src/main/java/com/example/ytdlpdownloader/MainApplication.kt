@@ -2,6 +2,7 @@ package com.example.ytdlpdownloader
 
 import android.app.Application
 import android.util.Log
+import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
 
@@ -10,6 +11,7 @@ class MainApplication : Application() {
         super.onCreate()
         try {
             YoutubeDL.getInstance().init(this)
+            FFmpeg.getInstance().init(this)
             // Check for yt-dlp updates in background
             Thread {
                 try {
