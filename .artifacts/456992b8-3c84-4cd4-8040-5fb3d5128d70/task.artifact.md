@@ -1,0 +1,7 @@
+- [x] Register `HomeActivity` in `AndroidManifest.xml`
+- [x] Create `drawer_menu.xml` in `res/menu`
+- [x] Create `nav_header.xml` in `res/layout`
+- [x] Create `activity_home.xml` in `res/layout`
+- [x] Create `HomeActivity.kt`
+- [x] Update `MainActivity.kt` to handle login button click
+- [x] Verify build and functionality
