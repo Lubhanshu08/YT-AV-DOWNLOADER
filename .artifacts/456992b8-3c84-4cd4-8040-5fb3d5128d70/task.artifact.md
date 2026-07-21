@@ -1,7 +1,6 @@
-- [x] Register `HomeActivity` in `AndroidManifest.xml`
-- [x] Create `drawer_menu.xml` in `res/menu`
-- [x] Create `nav_header.xml` in `res/layout`
-- [x] Create `activity_home.xml` in `res/layout`
-- [x] Create `HomeActivity.kt`
-- [x] Update `MainActivity.kt` to handle login button click
-- [x] Verify build and functionality
+- [x] Fix NavController Crash in `HomeActivity`
+- [x] Update `fragment_home.xml` with Quality Selection UI
+- [x] Implement Format Fetching Logic in `HomeFragment`
+- [x] Create Format Selection Adapter/Spinner
+- [x] Update Download Logic to use Selected Format
+- [x] Verify build and quality selection functionality

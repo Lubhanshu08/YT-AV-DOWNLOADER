@@ -2,6 +2,7 @@ package com.example.ytdlpdownloader
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -23,10 +24,21 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        // Pre-fill default credentials
+        binding.email.setText("lubhanshubhardwaj@gmail.com")
+        binding.password.setText("Lubhanshu-18")
+
         binding.loginBtn.setOnClickListener {
-            val intent = Intent(this, HomeActivity::class.java)
-            startActivity(intent)
-            finish()
+            val emailInput = binding.email.text.toString()
+            val passInput = binding.password.text.toString()
+
+            if (emailInput == "lubhanshubhardwaj@gmail.com" && passInput == "Lubhanshu-18") {
+                val intent = Intent(this, HomeActivity::class.java)
+                startActivity(intent)
+                finish()
+            } else {
+                Toast.makeText(this, "Invalid credentials", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }

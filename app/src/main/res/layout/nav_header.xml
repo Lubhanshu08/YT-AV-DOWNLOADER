@@ -9,16 +9,16 @@
     android:theme="@style/ThemeOverlay.AppCompat.Dark">
 
     <ImageView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingTop="8dp"
-        android:src="@mipmap/ic_launcher_round" />
+        android:layout_width="166dp"
+        android:layout_height="95dp"
+        android:paddingTop="12dp"
+        android:src="@mipmap/qwe" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingTop="8dp"
-        android:text="YtDlp Downloader"
+        android:text="Yt Va Downloader"
         android:textAppearance="@style/TextAppearance.AppCompat.Body1"
         android:textStyle="bold" />
 
@@ -28,3 +28,4 @@
         android:text="v1.0.0" />
 
 </LinearLayout>
+
