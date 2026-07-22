@@ -1,34 +1,30 @@
-# Walkthrough - Authentication System Implementation
+# Walkthrough - Login Fixes and UI Feedback
 
-I have successfully implemented a full authentication system using **Firebase Authentication**. Users can now create accounts, log in with their credentials, and reset their passwords via email.
+I have fixed the issues with the login functionality and added visual feedback to improve the user experience.
 
 ## Changes Made
 
-### Configuration
-- **Firebase Setup**: Integrated the Firebase BOM and Authentication libraries. Added the Google Services plugin to handle the `google-services.json` configuration.
-- **Cleanup**: Removed the hardcoded default credentials from the login screen.
+### UI Enhancements
+- **[MODIFY] [activity_main.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/res/layout/activity_main.xml)**: Added a `ProgressBar` to the login screen.
+- **[MODIFY] [activity_sign_up.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/res/layout/activity_sign_up.xml)**: Added a `ProgressBar` to the registration screen.
+- **[MODIFY] [activity_forgot_password.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/res/layout/activity_forgot_password.xml)**: Added a `ProgressBar` to the password recovery screen.
 
-### New Screens & UI
-- **[NEW] [SignUpActivity](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/SignUpActivity.kt)**: A dedicated registration screen (`activity_sign_up.xml`) where new users can create an account.
-- **[NEW] [ForgotPasswordActivity](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/ForgotPasswordActivity.kt)**: A password recovery screen (`activity_forgot_password.xml`) that triggers a Firebase password reset email.
-- **[MODIFY] [MainActivity](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/MainActivity.kt)**: Updated to perform actual Firebase Sign-In and handle navigation to the new screens.
-
-### Core Logic
-- **Registration**: Uses `auth.createUserWithEmailAndPassword` with basic validation (matching passwords).
-- **Login**: Uses `auth.signInWithEmailAndPassword` to authenticate real users.
-- **Password Reset**: Uses `auth.sendPasswordResetEmail`. Note that Firebase sends a secure link directly to the user's inbox for security.
-- **Session Management**: Added logic in `MainActivity` to automatically redirect already logged-in users to the Home screen.
+### Logic Improvements
+- **Email Trimming**: Updated `MainActivity`, `SignUpActivity`, and `ForgotPasswordActivity` to automatically trim whitespace from email inputs. This prevents login failures caused by accidental trailing spaces.
+- **Loading States**: Implemented a `setLoading(Boolean)` method in all auth-related activities.
+    - When a user clicks a button (Login/Sign Up/Reset), the button is disabled and the `ProgressBar` appears.
+    - This provides clear visual confirmation that the app is communicating with Firebase.
+- **Error Handling**: Enhanced Toast messages to display the specific error returned by Firebase (e.g., "User not found", "Wrong password").
 
 ## Verification Results
 
 ### Automated Tests
-- Gradle build and sync completed successfully.
-- All new activities are correctly registered in the `AndroidManifest.xml`.
+- Gradle build (`:app:assembleDebug`) completed successfully.
 
-### Manual Verification (Instructions for User)
-1.  **Create Account**: Click "Don't have an account? Sign Up", enter your email and a password, and click **Sign Up**.
-2.  **Verify Login**: After registering, you will be taken to the Home screen. Try logging out and logging back in with those credentials.
-3.  **Test Forgot Password**: Click "Forgot Password?", enter your registered email, and click **Send Reset Link**. Check your email for the reset instructions from Firebase.
+### Manual Verification (Action Required)
+1. **Enable Email/Password**: Ensure you have enabled the **Email/Password** provider in your [Firebase Console](https://console.firebase.google.com/).
+2. **Test Sign Up**: Create a new account. The `ProgressBar` should appear briefly, and then you should be redirected to the Home screen.
+3. **Test Login**: Log out and log back in. Verify that trailing spaces in the email (e.g. `test@mail.com `) are handled correctly.
 
 > [!TIP]
-> You can manage your registered users directly in the **Authentication** section of your [Firebase Console](https://console.firebase.google.com/).
+> If you still encounter issues, check the [Firebase Console](https://console.firebase.google.com/) under the **Authentication > Users** tab to see if your test accounts are being created successfully.

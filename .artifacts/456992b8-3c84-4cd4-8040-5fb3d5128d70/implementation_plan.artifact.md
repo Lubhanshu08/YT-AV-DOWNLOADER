@@ -1,65 +1,37 @@
-# Authentication Overhaul - Sign Up, Login, and Forgot Password
+# Fix Login Functionality and Add UI Feedback
 
-Implement a complete authentication system using **Firebase Authentication**. This will allow users to create accounts, log in, and recover passwords via email reset links.
+Investigate and fix the login issues. This plan includes code improvements and troubleshooting steps for the user.
 
 ## User Review Required
 
 > [!IMPORTANT]
-> - **Firebase Project**: I have verified the `google-services.json` file is present and matches the package name.
-> - **Password Reset**: We will use Firebase's standard email reset link flow.
-> - **No Defaults**: The hardcoded credentials will be removed.
+> **Firebase Console Step**: Ensure you have enabled the **Email/Password** provider in your Firebase Console.
+> 1. Go to **Authentication** > **Sign-in method**.
+> 2. Click **Add new provider** and select **Email/Password**.
+> 3. Enable it and click **Save**.
+>
+> Without this step, Firebase will reject all login and signup attempts.
 
 ## Proposed Changes
 
-### Configuration & Dependencies
-
-#### [MODIFY] [libs.versions.toml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/gradle/libs.versions.toml)
-- Add Firebase BOM (version 33.1.2 or similar).
-- Add Firebase Auth library.
-- Add Google Services plugin (version 4.4.2 or similar).
-
-#### [MODIFY] [build.gradle.kts](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/build.gradle.kts) (Top-level)
-- Add the Google Services plugin to the `plugins` block.
-
-#### [MODIFY] [app/build.gradle.kts](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/build.gradle.kts)
-- Apply the `com.google.gms.google-services` plugin.
-- Add Firebase dependencies.
-
-### User Interface (UI)
-
-#### [MODIFY] [activity_main.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/res/layout/activity_main.xml)
-- Add IDs to the "Sign Up" (`signUpText`) and "Forgot Password" (`forgotPasswordText`) TextViews.
-
-#### [NEW] [activity_sign_up.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/res/layout/activity_sign_up.xml)
-- Registration screen: Email, Password, Confirm Password, and "Sign Up" button.
-
-#### [NEW] [activity_forgot_password.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/res/layout/activity_forgot_password.xml)
-- Recovery screen: Email input and "Send Reset Link" button.
-
-### Authentication Logic
+### Logic Improvements
 
 #### [MODIFY] [MainActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/MainActivity.kt)
-- Integrate Firebase Auth `signInWithEmailAndPassword`.
-- Remove hardcoded credentials.
-- Add intent navigation to Sign Up and Forgot Password screens.
+- Add `.trim()` to the email input to prevent errors caused by accidental spaces.
+- Show a `Toast` or visual feedback when the login process starts.
 
-#### [NEW] [SignUpActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/SignUpActivity.kt)
-- Integrate Firebase Auth `createUserWithEmailAndPassword`.
-- Basic input validation.
+### UI Improvements
 
-#### [NEW] [ForgotPasswordActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/ForgotPasswordActivity.kt)
-- Integrate Firebase Auth `sendPasswordResetEmail`.
+#### [MODIFY] [activity_main.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/res/layout/activity_main.xml)
+- Add a `ProgressBar` to provide visual feedback during the login/signup process.
 
-#### [MODIFY] [AndroidManifest.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/AndroidManifest.xml)
-- Register `SignUpActivity` and `ForgotPasswordActivity`.
+#### [MODIFY] [SignUpActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/SignUpActivity.kt)
+- Show the `ProgressBar` during registration.
 
 ## Verification Plan
 
-### Automated Tests
-- Build the project to ensure no dependency conflicts.
-
 ### Manual Verification
-1.  **Register**: Create a new account and verify redirection to Home.
-2.  **Login**: Log in with the new account.
-3.  **Forgot Password**: Request a reset link and check success message.
-4.  **Persistence**: Verify the user stays logged in if they restart the app (optional addition: auto-login logic).
+1.  **Check Firebase Console**: Verify that Email/Password auth is enabled.
+2.  **Sign Up First**: Create a new account using the **Sign Up** screen.
+3.  **Login**: Try logging in with the newly created account.
+4.  **Trim Test**: Try logging in with a trailing space in the email (e.g., `user@example.com `) to verify the fix.

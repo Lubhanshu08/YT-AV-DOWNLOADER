@@ -1,17 +1,10 @@
-# Tasks - Authentication Overhaul
+# Tasks - Fix Login and Add UI Feedback
 
-- [x] Configuration & Dependencies
-    - [x] Update `libs.versions.toml` with Firebase
-    - [x] Update top-level `build.gradle.kts`
-    - [x] Update `app/build.gradle.kts`
-- [x] UI Updates & New Screens
-    - [x] Update `activity_main.xml` (add IDs for navigation)
-    - [x] Create `activity_sign_up.xml`
-    - [x] Create `activity_forgot_password.xml`
-- [x] Authentication Logic
-    - [x] Update `MainActivity.kt` (Firebase Sign In)
-    - [x] Create `SignUpActivity.kt` (Firebase Registration)
-    - [x] Create `ForgotPasswordActivity.kt` (Firebase Password Reset)
-- [x] Manifest & Verification
-    - [x] Register new activities in `AndroidManifest.xml`
-    - [x] Verify build and registration flow
+- [x] UI Updates
+    - [x] Add ProgressBar to `activity_main.xml`
+    - [x] Add ProgressBar to `activity_sign_up.xml`
+- [x] Logic Improvements
+    - [x] Update `MainActivity.kt` with email trimming and loading state
+    - [x] Update `SignUpActivity.kt` with loading state
+- [ ] Verification
+    - [ ] Build and test the login/signup flow

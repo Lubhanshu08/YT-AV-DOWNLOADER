@@ -2,6 +2,7 @@ package com.example.ytdlpdownloader
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.ytdlpdownloader.databinding.ActivitySignUpBinding
@@ -26,8 +27,10 @@ class SignUpActivity : AppCompatActivity() {
 
             if (email.isNotEmpty() && password.isNotEmpty() && confirmPassword.isNotEmpty()) {
                 if (password == confirmPassword) {
+                    setLoading(true)
                     auth.createUserWithEmailAndPassword(email, password)
                         .addOnCompleteListener(this) { task ->
+                            setLoading(false)
                             if (task.isSuccessful) {
                                 Toast.makeText(this, "Registration Successful", Toast.LENGTH_SHORT).show()
                                 startActivity(Intent(this, HomeActivity::class.java))
@@ -46,6 +49,16 @@ class SignUpActivity : AppCompatActivity() {
 
         binding.loginText.setOnClickListener {
             finish()
+        }
+    }
+
+    private fun setLoading(isLoading: Boolean) {
+        if (isLoading) {
+            binding.progressBar.visibility = View.VISIBLE
+            binding.signUpBtn.isEnabled = false
+        } else {
+            binding.progressBar.visibility = View.GONE
+            binding.signUpBtn.isEnabled = true
         }
     }
 }
