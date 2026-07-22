@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1037182458730",
+    "project_id": "yt-av-downloader",
+    "storage_bucket": "yt-av-downloader.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1037182458730:android:fb0f927953be0fbbf32313",
+        "android_client_info": {
+          "package_name": "com.example.ytdlpdownloader"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCQPAI61HQn-0N_Z9w8W-cJPAHH71mGePs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

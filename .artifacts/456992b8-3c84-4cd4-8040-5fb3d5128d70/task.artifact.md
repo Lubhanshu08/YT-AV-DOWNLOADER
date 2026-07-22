@@ -1,6 +1,17 @@
-- [x] Fix NavController Crash in `HomeActivity`
-- [x] Update `fragment_home.xml` with Quality Selection UI
-- [x] Implement Format Fetching Logic in `HomeFragment`
-- [x] Create Format Selection Adapter/Spinner
-- [x] Update Download Logic to use Selected Format
-- [x] Verify build and quality selection functionality
+# Tasks - Authentication Overhaul
+
+- [x] Configuration & Dependencies
+    - [x] Update `libs.versions.toml` with Firebase
+    - [x] Update top-level `build.gradle.kts`
+    - [x] Update `app/build.gradle.kts`
+- [x] UI Updates & New Screens
+    - [x] Update `activity_main.xml` (add IDs for navigation)
+    - [x] Create `activity_sign_up.xml`
+    - [x] Create `activity_forgot_password.xml`
+- [x] Authentication Logic
+    - [x] Update `MainActivity.kt` (Firebase Sign In)
+    - [x] Create `SignUpActivity.kt` (Firebase Registration)
+    - [x] Create `ForgotPasswordActivity.kt` (Firebase Password Reset)
+- [x] Manifest & Verification
+    - [x] Register new activities in `AndroidManifest.xml`
+    - [x] Verify build and registration flow

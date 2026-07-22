@@ -41,6 +41,14 @@
             android:name=".HomeActivity"
             android:exported="false"
             android:theme="@style/Theme.YtDlpDownloader" />
+        <activity
+            android:name=".SignUpActivity"
+            android:exported="false"
+            android:theme="@style/Theme.YtDlpDownloader" />
+        <activity
+            android:name=".ForgotPasswordActivity"
+            android:exported="false"
+            android:theme="@style/Theme.YtDlpDownloader" />
     </application>
 
 </manifest>

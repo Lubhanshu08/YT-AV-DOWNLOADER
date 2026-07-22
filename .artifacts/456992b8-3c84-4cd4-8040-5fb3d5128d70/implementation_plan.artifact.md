@@ -1,47 +1,65 @@
-# Implementation Plan - Format Selection and Crash Resolution
+# Authentication Overhaul - Sign Up, Login, and Forgot Password
 
-Update the download flow to allow users to select specific video/audio qualities (144p to 4K, different FPS and formats) and resolve reported app crashes.
+Implement a complete authentication system using **Firebase Authentication**. This will allow users to create accounts, log in, and recover passwords via email reset links.
 
 ## User Review Required
 
 > [!IMPORTANT]
-> - I will add a "Fetch Formats" step after entering the URL. This is necessary because `yt-dlp` needs to query the server to know what qualities are available for that specific video.
-> - The user will be able to pick from a list of available video and audio streams.
-> - I will also address the `IllegalStateException` related to the `NavController` which is the likely cause of the crash.
+> - **Firebase Project**: I have verified the `google-services.json` file is present and matches the package name.
+> - **Password Reset**: We will use Firebase's standard email reset link flow.
+> - **No Defaults**: The hardcoded credentials will be removed.
 
 ## Proposed Changes
 
-### UI Improvements
+### Configuration & Dependencies
 
-#### [MODIFY] [fragment_home.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/res/layout/fragment_home.xml)
-- Add a "Fetch Formats" button.
-- Add a `RecyclerView` or `Spinner` to display available formats.
-- Group formats by Video (with resolution/FPS) and Audio.
+#### [MODIFY] [libs.versions.toml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/gradle/libs.versions.toml)
+- Add Firebase BOM (version 33.1.2 or similar).
+- Add Firebase Auth library.
+- Add Google Services plugin (version 4.4.2 or similar).
 
-### Logic Updates
+#### [MODIFY] [build.gradle.kts](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/build.gradle.kts) (Top-level)
+- Add the Google Services plugin to the `plugins` block.
 
-#### [MODIFY] [HomeFragment.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/HomeFragment.kt)
-- Implement `fetchFormats(url)` using `YoutubeDL.getInstance().getInfo(url)`.
-- Create a data class/adapter to display formats clearly (e.g., "MP4 - 1080p 60fps").
-- Update `startDownload` to include the `-f` (format) option based on user selection.
+#### [MODIFY] [app/build.gradle.kts](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/build.gradle.kts)
+- Apply the `com.google.gms.google-services` plugin.
+- Add Firebase dependencies.
 
-#### [MODIFY] [HomeActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/HomeActivity.kt)
-- Refine `NavController` initialization to ensure it's retrieved after the fragment is properly attached.
+### User Interface (UI)
 
-### Crash Resolution
+#### [MODIFY] [activity_main.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/res/layout/activity_main.xml)
+- Add IDs to the "Sign Up" (`signUpText`) and "Forgot Password" (`forgotPasswordText`) TextViews.
 
-- Wrap potential crash points in `HomeActivity` and `HomeFragment` with better error handling and logging.
-- Ensure all network/IO operations are strictly off the UI thread.
+#### [NEW] [activity_sign_up.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/res/layout/activity_sign_up.xml)
+- Registration screen: Email, Password, Confirm Password, and "Sign Up" button.
+
+#### [NEW] [activity_forgot_password.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/res/layout/activity_forgot_password.xml)
+- Recovery screen: Email input and "Send Reset Link" button.
+
+### Authentication Logic
+
+#### [MODIFY] [MainActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/MainActivity.kt)
+- Integrate Firebase Auth `signInWithEmailAndPassword`.
+- Remove hardcoded credentials.
+- Add intent navigation to Sign Up and Forgot Password screens.
+
+#### [NEW] [SignUpActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/SignUpActivity.kt)
+- Integrate Firebase Auth `createUserWithEmailAndPassword`.
+- Basic input validation.
+
+#### [NEW] [ForgotPasswordActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/ForgotPasswordActivity.kt)
+- Integrate Firebase Auth `sendPasswordResetEmail`.
+
+#### [MODIFY] [AndroidManifest.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/AndroidManifest.xml)
+- Register `SignUpActivity` and `ForgotPasswordActivity`.
 
 ## Verification Plan
 
 ### Automated Tests
-- Build project to ensure no syntax/compilation errors.
+- Build the project to ensure no dependency conflicts.
 
 ### Manual Verification
-1.  Open the app and log in.
-2.  Enter a YouTube URL and click "Fetch Formats".
-3.  Verify that a list of qualities (e.g., 360p, 720p, 1080p, 4K) appears.
-4.  Select a quality and click "Download".
-5.  Check that the correct quality is downloaded.
-6.  Verify that the app no longer crashes when navigating or fetching.
+1.  **Register**: Create a new account and verify redirection to Home.
+2.  **Login**: Log in with the new account.
+3.  **Forgot Password**: Request a reset link and check success message.
+4.  **Persistence**: Verify the user stays logged in if they restart the app (optional addition: auto-login logic).

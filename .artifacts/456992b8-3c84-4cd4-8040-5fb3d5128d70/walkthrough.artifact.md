@@ -1,36 +1,34 @@
-# Walkthrough - Format Selection and Crash Resolution
+# Walkthrough - Authentication System Implementation
 
-I have successfully updated the app to support specific quality selection for downloads and resolved the navigation-related crashes.
+I have successfully implemented a full authentication system using **Firebase Authentication**. Users can now create accounts, log in with their credentials, and reset their passwords via email.
 
 ## Changes Made
 
-### Crash Resolution
-- **[MODIFY] [HomeActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/HomeActivity.kt)**: Corrected the `NavController` initialization. Instead of using `findNavController(id)`, which can fail if called too early, I now retrieve it from the `NavHostFragment` using the `supportFragmentManager`. This resolves the `IllegalStateException`.
+### Configuration
+- **Firebase Setup**: Integrated the Firebase BOM and Authentication libraries. Added the Google Services plugin to handle the `google-services.json` configuration.
+- **Cleanup**: Removed the hardcoded default credentials from the login screen.
 
-### Quality Selection UI
-- **[MODIFY] [fragment_home.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/res/layout/fragment_home.xml)**:
-    - Added a **Fetch Formats** button.
-    - Added a dropdown (Exposed Dropdown Menu) to select from available qualities.
-    - Added string resources for all new UI elements.
+### New Screens & UI
+- **[NEW] [SignUpActivity](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/SignUpActivity.kt)**: A dedicated registration screen (`activity_sign_up.xml`) where new users can create an account.
+- **[NEW] [ForgotPasswordActivity](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/ForgotPasswordActivity.kt)**: A password recovery screen (`activity_forgot_password.xml`) that triggers a Firebase password reset email.
+- **[MODIFY] [MainActivity](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/MainActivity.kt)**: Updated to perform actual Firebase Sign-In and handle navigation to the new screens.
 
-### Download Logic
-- **[MODIFY] [HomeFragment.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YtDlpDownloader/app/src/main/java/com/example/ytdlpdownloader/HomeFragment.kt)**:
-    - Implemented `fetchFormats()`: This now queries the URL and retrieves all available video and audio streams.
-    - The streams are presented in a readable list showing extension, resolution (144p to 4K), FPS, and whether they are video or audio only.
-    - Added a **"Best Quality (Auto)"** option to the top of the list for convenience.
-    - Updated the download process to pass the specific format ID selected by the user to the `yt-dlp` execution.
+### Core Logic
+- **Registration**: Uses `auth.createUserWithEmailAndPassword` with basic validation (matching passwords).
+- **Login**: Uses `auth.signInWithEmailAndPassword` to authenticate real users.
+- **Password Reset**: Uses `auth.sendPasswordResetEmail`. Note that Firebase sends a secure link directly to the user's inbox for security.
+- **Session Management**: Added logic in `MainActivity` to automatically redirect already logged-in users to the Home screen.
 
 ## Verification Results
 
 ### Automated Tests
-- Gradle build completed successfully.
-- Dependency resolution for `VideoInfo` and `VideoFormat` confirmed.
+- Gradle build and sync completed successfully.
+- All new activities are correctly registered in the `AndroidManifest.xml`.
 
-### Manual Verification
-1. Open the app and log in.
-2. Enter a link on the Home screen.
-3. Click **Fetch Formats**.
-4. Once fetched, click the **Select Quality** dropdown.
-5. Choose a specific quality (e.g., 1080p, 4K, or Audio only).
-6. Click **Download**.
-7. The progress bar will track the download of your specifically selected quality.
+### Manual Verification (Instructions for User)
+1.  **Create Account**: Click "Don't have an account? Sign Up", enter your email and a password, and click **Sign Up**.
+2.  **Verify Login**: After registering, you will be taken to the Home screen. Try logging out and logging back in with those credentials.
+3.  **Test Forgot Password**: Click "Forgot Password?", enter your registered email, and click **Send Reset Link**. Check your email for the reset instructions from Firebase.
+
+> [!TIP]
+> You can manage your registered users directly in the **Authentication** section of your [Firebase Console](https://console.firebase.google.com/).
