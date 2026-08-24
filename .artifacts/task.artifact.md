@@ -1,14 +1,15 @@
-- [/] Implement JSON History Management
-    - [ ] Create DownloadItem.kt data class
-    - [ ] Create DownloadHistoryManager.kt
-- [ ] Implement File Sharing
-    - [ ] Add FileProvider to AndroidManifest.xml
-    - [ ] Create file_paths.xml resource
-- [ ] Integrate with HomeFragment
-    - [ ] Save download info on completion
-- [ ] Build Downloads UI
-    - [ ] Create item_download.xml
-    - [ ] Create DownloadsAdapter.kt
-    - [ ] Update fragment_downloads.xml
-    - [ ] Update DownloadsFragment.kt
-- [ ] Verify Build and Functionality
+- [x] Configure Project for Firebase
+    - [x] Update `libs.versions.toml`
+    - [x] Update project `build.gradle.kts`
+    - [x] Update app `build.gradle.kts`
+- [x] Implement Registration
+    - [x] Create `activity_register.xml`
+    - [x] Create `RegisterActivity.kt`
+    - [x] Register Activity in `AndroidManifest.xml`
+- [x] Update Login Flow
+    - [x] Update `activity_main.xml` (add IDs and click listeners)
+    - [x] Update `MainActivity.kt` with FirebaseAuth logic
+    - [x] Add Logout functionality in `SettingsFragment`
+- [ ] Verification
+    - [x] Build project (Fails as expected due to missing google-services.json)
+    - [ ] Manual test check (login/register) - Requires google-services.json
