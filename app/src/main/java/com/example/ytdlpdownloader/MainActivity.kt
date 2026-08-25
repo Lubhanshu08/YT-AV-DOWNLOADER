@@ -14,9 +14,11 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var auth: FirebaseAuth
+    private lateinit var tiltController: TiltController
 
     override fun onStart() {
         super.onStart()
+        tiltController.start()
         // Check if user is signed in (non-null) and update UI accordingly.
         val currentUser = auth.currentUser
         if (currentUser != null) {
@@ -26,11 +28,38 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        tiltController.stop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // Set perspective for 3D rotation
+        val distance = 8000
+        val scale = resources.displayMetrics.density
+        binding.loginCard.cameraDistance = distance * scale
+        binding.appTitle.cameraDistance = distance * scale
+
+        tiltController = TiltController(this) { roll, pitch ->
+            // Rotation for the card
+            binding.loginCard.rotationY = roll
+            binding.loginCard.rotationX = -pitch
+
+            // Subtle parallax for title
+            binding.appTitle.translationX = roll * 2
+            binding.appTitle.translationY = -pitch * 2
+
+            // Background blobs parallax
+            binding.blob1.translationX = -roll * 5
+            binding.blob1.translationY = pitch * 5
+            binding.blob2.translationX = roll * 3
+            binding.blob2.translationY = -pitch * 3
+        }
         
         auth = FirebaseAuth.getInstance()
 

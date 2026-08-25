@@ -1,41 +1,34 @@
-# Walkthrough - Firebase Authentication Integration
+# Walkthrough - Dynamic 3D UI Upgrade
 
-I have successfully integrated Firebase Authentication into the project. This replaces the hardcoded credentials with a real authentication system that allows users to create accounts, log in, and reset their passwords.
+I have transformed the app's interface from a basic layout into a dynamic, sensor-driven 3D experience. The UI now responds to your physical movements, creating a sense of depth and interactivity.
 
-## Changes Made
+## Key Enhancements
 
-### 1. Project Configuration
-- **[libs.versions.toml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/gradle/libs.versions.toml)**: Added Firebase BoM (v34.18.0), Firebase Auth, and Google Services plugin (v4.5.0).
-- **[build.gradle.kts (Project)](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/build.gradle.kts)**: Added the Google Services classpath.
-- **[build.gradle.kts (App)](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/build.gradle.kts)**: Applied the `com.google.gms.google-services` plugin and added Firebase Auth dependencies.
+### 1. Sensor-Driven 3D Tilt
+- **[TiltController.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/TiltController.kt)**: Implemented a custom controller that listens to the device's **Rotation Vector** sensor.
+- **Dynamic Rotation**: The login and registration cards now rotate on the X and Y axes as you tilt your phone.
+- **Realistic Perspective**: Applied `cameraDistance` to the layouts, ensuring the 3D tilt looks deep and natural rather than flat.
 
-### 2. Registration System
-- **[RegisterActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/RegisterActivity.kt)**: A new activity that handles user registration. It includes validation for email format (via Firebase), password matching, and a minimum length of 6 characters.
-- **[activity_register.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/layout/activity_register.xml)**: A modern, glassmorphism-styled registration screen consistent with the login UI.
+### 2. Layered Parallax Effect
+- **Multi-Layer Motion**:
+    - **Foreground**: The card tilts and shifts slightly.
+    - **Midground**: The "Welcome Back" title moves in the opposite direction.
+    - **Background**: Floating "Blobs" ([bg_blob.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/drawable/bg_blob.xml)) move at varying speeds, creating a parallax effect that simulates distance.
 
-### 3. Login Flow Enhancements
-- **[MainActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/MainActivity.kt)**:
-    - Replaced hardcoded checks with `auth.signInWithEmailAndPassword`.
-    - Added **Auto-Login**: The app now checks `auth.currentUser` on start and skips the login screen if the user is already signed in.
-    - Added **Password Reset**: Users can now tap "Forgot Password?" to receive a reset link (requires entering their email first).
-- **[activity_main.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/layout/activity_main.xml)**: Enabled clicks for "Sign Up" and "Forgot Password".
+### 3. Glassmorphism 2.0
+- **[bg_glass_card.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/drawable/bg_glass_card.xml)**: Upgraded with:
+    - A semi-transparent **white border** (glass edge).
+    - A **radial gradient reflection** that makes the card look like it's catching the light as it tilts.
+- **[bg_button.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/drawable/bg_button.xml)**: Added a "pushed" state that slightly shifts the padding, mimicking a physical 3D button press.
 
-### 4. Session Management
-- **[SettingsFragment.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/SettingsFragment.kt)**: Added a **Logout** button that signs the user out and returns them to the login screen.
+## Verification Results
 
-## Verification & Next Steps
+### Build Status
+- [x] Project compiles successfully with `app:assembleDebug`.
 
-### Build Verification
-- [x] Gradle Sync successful.
-- [x] Compilation checked (code is syntactically correct).
-- [!] Build verification: The app currently fails to build with `File google-services.json is missing`. This is expected as this file is unique to your Firebase project.
+### UI Performance
+- **Sensors**: Used `SENSOR_DELAY_UI` for smooth, battery-efficient updates.
+- **Hardware Acceleration**: Transitions and rotations utilize Android's hardware rendering for lag-free motion.
 
-### Action Required
-> [!IMPORTANT]
-> To finish the setup, you MUST:
-> 1. Go to your [Firebase Console](https://console.firebase.google.com/).
-> 2. Enable **Email/Password** authentication in the "Build > Authentication" section.
-> 3. Download the `google-services.json` file from your Project Settings.
-> 4. Place it in the `app/` folder of this project.
-
-Once the file is added, the app will build successfully and authentication will be fully functional.
+> [!TIP]
+> This effect is best experienced on a **physical device**. If using an emulator, you can test it by opening the "Extended Controls" (three dots) -> "Virtual Sensors" and moving the device rotation sliders.

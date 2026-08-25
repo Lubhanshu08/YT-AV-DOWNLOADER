@@ -7,6 +7,26 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_gradient">
 
+    <View
+        android:id="@+id/blob1"
+        android:layout_width="300dp"
+        android:layout_height="300dp"
+        android:layout_marginTop="-100dp"
+        android:layout_marginEnd="-100dp"
+        android:background="@drawable/bg_blob"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:id="@+id/blob2"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_marginStart="-50dp"
+        android:layout_marginBottom="100dp"
+        android:background="@drawable/bg_blob"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <TextView
         android:id="@+id/appTitle"
         android:layout_width="wrap_content"

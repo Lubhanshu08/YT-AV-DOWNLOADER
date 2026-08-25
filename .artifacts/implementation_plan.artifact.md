@@ -1,55 +1,53 @@
-# Implementation Plan - Firebase Authentication Integration
+# Implementation Plan - Dynamic 3D UI Upgrade
 
-Integrate Firebase Authentication to allow users to create accounts and log in, replacing the current hardcoded credentials.
+Transform the basic XML UI into a dynamic, immersive experience using sensor-driven 3D tilt effects, advanced glassmorphism, and fluid animations.
 
 ## User Review Required
 
 > [!IMPORTANT]
-> - **google-services.json**: You MUST download this file from your Firebase Console and place it in the `app/` directory of your project. The app will not build or run without it once the plugin is added.
-> - **Firebase Console Setup**: You must enable "Email/Password" authentication in your Firebase Project's Auth section.
+> - The 3D tilt effect relies on the device's **Gyroscope** and **Accelerometer**. It will be most noticeable on physical devices; on emulators, the effect may be static unless sensors are simulated.
+> - I will be adding a `TiltController` to handle sensor data. This requires registering/unregistering listeners in the Activity lifecycle.
 
 ## Proposed Changes
 
-### [Component] Project Configuration
-#### [MODIFY] [libs.versions.toml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/gradle/libs.versions.toml)
-- Add versions for Firebase BoM, Auth, and Google Services plugin.
-- Add library definitions for Firebase Auth and BoM.
-- Add plugin definition for `com.google.gms.google-services`.
+### [Component] UI Styling (Glassmorphism 2.0)
 
-#### [MODIFY] [build.gradle.kts (Project)](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/build.gradle.kts)
-- Add the Google Services plugin to the `plugins` block.
+#### [MODIFY] [bg_glass_card.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/drawable/bg_glass_card.xml)
+- Update with a subtle semi-transparent border to simulate a "glass edge".
+- Add a gradient overlay to simulate light reflection.
 
-#### [MODIFY] [build.gradle.kts (App)](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/build.gradle.kts)
-- Apply the `com.google.gms.google-services` plugin.
-- Add dependencies for Firebase BoM and Firebase Auth.
+#### [MODIFY] [bg_button.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/drawable/bg_button.xml)
+- Add a "pressed" state with 3D-like indentation (slight scale down and shadow change).
 
-### [Component] Authentication UI & Logic
-#### [NEW] [RegisterActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/RegisterActivity.kt)
-- Activity to handle user registration using `FirebaseAuth.createUserWithEmailAndPassword`.
-- Success: Navigate to `HomeActivity`.
-- Failure: Show error message.
+---
 
-#### [NEW] [activity_register.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/layout/activity_register.xml)
-- Layout for registration (Email, Password, Confirm Password, Register Button).
+### [Component] 3D Interaction Logic
+
+#### [NEW] [TiltController.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/TiltController.kt)
+- A utility class that uses `SensorManager` to listen to `Sensor.TYPE_ROTATION_VECTOR` or `Sensor.TYPE_ACCELEROMETER`.
+- Provides a callback with `pitch` and `roll` values scaled for UI rotation.
 
 #### [MODIFY] [MainActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/MainActivity.kt)
-- Replace hardcoded logic with `FirebaseAuth.signInWithEmailAndPassword`.
-- Add an `onStart` check to see if a user is already logged in (`auth.currentUser != null`) and skip to `HomeActivity`.
-- Add listener for the "Sign Up" text to navigate to `RegisterActivity`.
+- Integrate `TiltController` to apply `rotationX` and `rotationY` to the `@+id/loginCard`.
+- Add a subtle parallax effect to the background and title.
+
+#### [MODIFY] [RegisterActivity.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/RegisterActivity.kt)
+- Integrate `TiltController` for the registration card.
+
+---
+
+### [Component] Layout & Motion
 
 #### [MODIFY] [activity_main.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/layout/activity_main.xml)
-- Give an ID to the "Sign Up" TextView (e.g., `signUpText`) to make it clickable.
-
-#### [MODIFY] [AndroidManifest.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/AndroidManifest.xml)
-- Declare `RegisterActivity`.
+- Wrap the main content in a container that allows for 3D perspective (`android:cameraDistance`).
+- Add secondary background elements (floating 3D blobs) that move in parallax.
 
 ## Verification Plan
 
 ### Automated Tests
-- Run `./gradlew assembleDebug` to ensure all dependencies and plugins are correctly configured.
+- Build check to ensure no issues with sensor APIs.
 
 ### Manual Verification
-1.  **Registration**: Open the app, click "Sign Up", enter a new email/password, and verify you are redirected to `HomeActivity`.
-2.  **Login**: Logout (if implemented) or clear app data, enter registered credentials, and verify login works.
-3.  **Persistence**: Close and reopen the app; verify it skips the login screen if already logged in.
-4.  **Error Handling**: Try logging in with wrong credentials or registering an existing email to verify Toast messages appear.
+1.  **3D Tilt**: Tilt the physical device and observe the login card rotating in 3D.
+2.  **Parallax**: Ensure the background moves slower than the foreground card, creating a sense of depth.
+3.  **Performance**: Monitor CPU usage to ensure sensor polling doesn't cause jank.

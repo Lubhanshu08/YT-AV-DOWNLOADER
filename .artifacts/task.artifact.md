@@ -1,15 +1,13 @@
-- [x] Configure Project for Firebase
-    - [x] Update `libs.versions.toml`
-    - [x] Update project `build.gradle.kts`
-    - [x] Update app `build.gradle.kts`
-- [x] Implement Registration
-    - [x] Create `activity_register.xml`
-    - [x] Create `RegisterActivity.kt`
-    - [x] Register Activity in `AndroidManifest.xml`
-- [x] Update Login Flow
-    - [x] Update `activity_main.xml` (add IDs and click listeners)
-    - [x] Update `MainActivity.kt` with FirebaseAuth logic
-    - [x] Add Logout functionality in `SettingsFragment`
-- [ ] Verification
-    - [x] Build project (Fails as expected due to missing google-services.json)
-    - [ ] Manual test check (login/register) - Requires google-services.json
+- [x] **Phase 1: Enhanced Visuals**
+    - [x] Update `bg_glass_card.xml` with reflection effect
+    - [x] Update `bg_button.xml` with 3D press state
+    - [x] Add 3D background shapes to `activity_main.xml` and `activity_register.xml`
+- [x] **Phase 2: Interaction Logic**
+    - [x] Create `TiltController.kt` for sensor management
+    - [x] Integrate `TiltController` into `MainActivity.kt`
+    - [x] Integrate `TiltController` into `RegisterActivity.kt`
+- [x] **Phase 3: Perspective & Polishing**
+    - [x] Adjust `cameraDistance` for layouts
+    - [x] Add parallax motion to background elements
+- [x] **Phase 4: Verification**
+    - [x] Build and verify on device/emulator

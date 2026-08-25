@@ -14,6 +14,17 @@ class RegisterActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityRegisterBinding
     private lateinit var auth: FirebaseAuth
+    private lateinit var tiltController: TiltController
+
+    override fun onStart() {
+        super.onStart()
+        tiltController.start()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        tiltController.stop()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,6 +33,25 @@ class RegisterActivity : AppCompatActivity() {
         setContentView(binding.root)
         
         auth = FirebaseAuth.getInstance()
+
+        // Set perspective for 3D rotation
+        val distance = 8000
+        val scale = resources.displayMetrics.density
+        binding.registerCard.cameraDistance = distance * scale
+        binding.appTitle.cameraDistance = distance * scale
+
+        tiltController = TiltController(this) { roll, pitch ->
+            binding.registerCard.rotationY = roll
+            binding.registerCard.rotationX = -pitch
+
+            binding.appTitle.translationX = roll * 2
+            binding.appTitle.translationY = -pitch * 2
+
+            binding.blob1.translationX = -roll * 5
+            binding.blob1.translationY = pitch * 5
+            binding.blob2.translationX = roll * 3
+            binding.blob2.translationY = -pitch * 3
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
