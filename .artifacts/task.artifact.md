@@ -1,13 +1,11 @@
-- [x] **Phase 1: Enhanced Visuals**
-    - [x] Update `bg_glass_card.xml` with reflection effect
-    - [x] Update `bg_button.xml` with 3D press state
-    - [x] Add 3D background shapes to `activity_main.xml` and `activity_register.xml`
-- [x] **Phase 2: Interaction Logic**
-    - [x] Create `TiltController.kt` for sensor management
-    - [x] Integrate `TiltController` into `MainActivity.kt`
-    - [x] Integrate `TiltController` into `RegisterActivity.kt`
-- [x] **Phase 3: Perspective & Polishing**
-    - [x] Adjust `cameraDistance` for layouts
-    - [x] Add parallax motion to background elements
+- [x] **Phase 1: UI Components**
+    - [x] Create `item_format.xml` for detailed list items
+    - [x] Update `fragment_home.xml` with `RecyclerView`
+- [x] **Phase 2: Logic & Adapter**
+    - [x] Create `FormatAdapter.kt` to handle `VideoFormat` objects
+    - [x] Implement size formatting and detail parsing in adapter
+- [x] **Phase 3: Integration**
+    - [x] Refactor `HomeFragment.kt` to use `FormatAdapter`
+    - [x] Connect selection callback to download logic
 - [x] **Phase 4: Verification**
-    - [x] Build and verify on device/emulator
+    - [x] Build project and verify layout

@@ -9,12 +9,12 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.ytdlpdownloader.databinding.FragmentHomeBinding
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
@@ -84,7 +84,8 @@ class HomeFragment : Fragment() {
     private fun fetchFormats(url: String) {
         binding.fetchBtn.isEnabled = false
         binding.statusText.text = "Fetching formats..."
-        binding.formatInputLayout.visibility = View.GONE
+        binding.formatRecyclerView.visibility = View.GONE
+        binding.formatListTitle.visibility = View.GONE
         binding.downloadBtn.isEnabled = false
 
         lifecycleScope.launch(Dispatchers.IO) {
@@ -92,40 +93,24 @@ class HomeFragment : Fragment() {
                 val info = YoutubeDL.getInstance().getInfo(url)
                 videoInfo = info
                 
-                val formats = info.formats ?: emptyList()
-                val displayList = mutableListOf<String>()
-                displayList.add("Best Quality (Auto)")
-                
-                displayList.addAll(formats.map { format ->
-                    val resolution = if (format.height > 0) "${format.height}p" else ""
-                    val fps = if (format.fps > 0) "${format.fps}fps" else ""
-                    val ext = format.ext ?: ""
-                    val note = format.formatNote ?: ""
-                    val type = if (format.vcodec != null && format.vcodec != "none") {
-                        if (format.acodec != null && format.acodec != "none") "Video+Audio" else "Video only"
-                    } else "Audio only"
-                    
-                    "[$ext] $resolution $fps $note ($type)".trim()
-                })
+                val formats = info.formats?.filter { it.fileSize > 0 || it.fileSizeApproximate > 0 } ?: emptyList()
 
                 withContext(Dispatchers.Main) {
-                    val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, displayList)
-                    binding.formatAutoComplete.setAdapter(adapter)
-                    binding.formatAutoComplete.setOnItemClickListener { _, _, position, _ ->
-                        if (position == 0) {
-                            selectedFormatId = "bestvideo+bestaudio/best"
-                            isVideoOnly = false
-                        } else {
-                            val format = formats[position - 1]
-                            selectedFormatId = format.formatId
-                            isVideoOnly = format.vcodec != null && format.vcodec != "none" && (format.acodec == null || format.acodec == "none")
-                        }
+                    val adapter = FormatAdapter(formats) { format ->
+                        selectedFormatId = format.formatId
+                        isVideoOnly = format.vcodec != null && format.vcodec != "none" && (format.acodec == null || format.acodec == "none")
                         binding.downloadBtn.isEnabled = true
-                        binding.statusText.text = "Selected: ${displayList[position]}"
+                        binding.statusText.text = "Selected: ${if (format.height > 0) "${format.height}p" else "Audio"} (${format.ext})"
                     }
                     
-                    binding.formatInputLayout.visibility = View.VISIBLE
-                    binding.statusText.text = "Formats fetched (${formats.size}). Select one above."
+                    binding.formatRecyclerView.apply {
+                        layoutManager = LinearLayoutManager(requireContext())
+                        this.adapter = adapter
+                        visibility = View.VISIBLE
+                    }
+                    
+                    binding.formatListTitle.visibility = View.VISIBLE
+                    binding.statusText.text = "Formats fetched (${formats.size}). Select one below."
                     binding.fetchBtn.isEnabled = true
                 }
             } catch (e: Exception) {
