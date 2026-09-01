@@ -7,4 +7,7 @@
     <string name="select_quality">Select Quality</string>
     <string name="enter_url_hint">Enter Video/Audio URL</string>
     <string name="developed_by">Developed by Lubhanshu Bhardwaj</string>
+    <string name="upgrade_pro_title">Upgrade to Pro</string>
+    <string name="upgrade_pro_message">High-quality downloads (above 1080p) are available for Pro members. Support the app to unlock them!</string>
+    <string name="go_to_settings">Go to Settings</string>
 </resources>

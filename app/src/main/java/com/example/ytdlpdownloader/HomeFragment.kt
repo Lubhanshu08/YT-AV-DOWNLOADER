@@ -94,13 +94,19 @@ class HomeFragment : Fragment() {
                 videoInfo = info
                 
                 val formats = info.formats?.filter { it.fileSize > 0 || it.fileSizeApproximate > 0 } ?: emptyList()
+                val isPro = PreferenceUtils.isPro(requireContext())
 
                 withContext(Dispatchers.Main) {
-                    val adapter = FormatAdapter(formats) { format ->
-                        selectedFormatId = format.formatId
-                        isVideoOnly = format.vcodec != null && format.vcodec != "none" && (format.acodec == null || format.acodec == "none")
-                        binding.downloadBtn.isEnabled = true
-                        binding.statusText.text = "Selected: ${if (format.height > 0) "${format.height}p" else "Audio"} (${format.ext})"
+                    val adapter = FormatAdapter(formats, isPro) { format ->
+                        if (format.height > 1080 && !isPro) {
+                            showProDialog()
+                            binding.downloadBtn.isEnabled = false
+                        } else {
+                            selectedFormatId = format.formatId
+                            isVideoOnly = format.vcodec != null && format.vcodec != "none" && (format.acodec == null || format.acodec == "none")
+                            binding.downloadBtn.isEnabled = true
+                            binding.statusText.text = "Selected: ${if (format.height > 0) "${format.height}p" else "Audio"} (${format.ext})"
+                        }
                     }
                     
                     binding.formatRecyclerView.apply {
@@ -194,6 +200,23 @@ class HomeFragment : Fragment() {
         val m = seconds / 60
         val s = seconds % 60
         return String.format(Locale.getDefault(), "%02d:%02d", m, s)
+    }
+
+    private fun showProDialog() {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.upgrade_pro_title))
+            .setMessage(getString(R.string.upgrade_pro_message))
+            .setPositiveButton(getString(R.string.go_to_settings)) { _, _ ->
+                // Navigate to settings (assuming you have a nav graph)
+                try {
+                    val navHostFragment = requireActivity().supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as androidx.navigation.fragment.NavHostFragment
+                    navHostFragment.navController.navigate(R.id.nav_settings)
+                } catch (e: Exception) {
+                    Toast.makeText(context, "Please go to Settings tab to upgrade", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     override fun onDestroyView() {

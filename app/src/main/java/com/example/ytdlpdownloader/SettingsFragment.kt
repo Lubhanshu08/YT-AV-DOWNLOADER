@@ -1,6 +1,7 @@
 package com.example.ytdlpdownloader
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -32,6 +33,8 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        updateProUi()
+
         binding.updateBtn.setOnClickListener {
             updateYtDlp()
         }
@@ -42,6 +45,51 @@ class SettingsFragment : Fragment() {
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
             requireActivity().finish()
+        }
+
+        binding.upgradeBtn.setOnClickListener {
+            // In a real app, this would open a payment page or Google Play Billing
+            Toast.makeText(context, "Redirecting to Upgrade page...", Toast.LENGTH_SHORT).show()
+            openUrl("https://www.buymeacoffee.com/lubhanshu") // Example
+        }
+
+        binding.coffeeBtn.setOnClickListener {
+            openUrl("https://www.buymeacoffee.com/lubhanshu")
+        }
+
+        binding.paypalBtn.setOnClickListener {
+            openUrl("https://paypal.me/lubhanshu")
+        }
+
+        // Hidden debug feature: Long press developer info to toggle Pro status
+        binding.developerInfo.setOnLongClickListener {
+            val currentStatus = PreferenceUtils.isPro(requireContext())
+            PreferenceUtils.setPro(requireContext(), !currentStatus)
+            updateProUi()
+            Toast.makeText(context, "Pro Status Toggled: ${!currentStatus}", Toast.LENGTH_SHORT).show()
+            true
+        }
+    }
+
+    private fun updateProUi() {
+        val isPro = PreferenceUtils.isPro(requireContext())
+        if (isPro) {
+            binding.proStatusTitle.text = "Pro Membership: ACTIVE"
+            binding.proStatusDesc.text = "Thank you for supporting the app!"
+            binding.upgradeBtn.visibility = View.GONE
+        } else {
+            binding.proStatusTitle.text = "Pro Membership: FREE"
+            binding.proStatusDesc.text = "Unlock 4K, 8K, and batch downloads."
+            binding.upgradeBtn.visibility = View.VISIBLE
+        }
+    }
+
+    private fun openUrl(url: String) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(context, "Could not open link", Toast.LENGTH_SHORT).show()
         }
     }
 

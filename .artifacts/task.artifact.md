@@ -1,11 +1,11 @@
-- [x] **Phase 1: UI Components**
-    - [x] Create `item_format.xml` for detailed list items
-    - [x] Update `fragment_home.xml` with `RecyclerView`
-- [x] **Phase 2: Logic & Adapter**
-    - [x] Create `FormatAdapter.kt` to handle `VideoFormat` objects
-    - [x] Implement size formatting and detail parsing in adapter
-- [x] **Phase 3: Integration**
-    - [x] Refactor `HomeFragment.kt` to use `FormatAdapter`
-    - [x] Connect selection callback to download logic
+- [x] **Phase 1: Data Layer**
+    - [x] Create `PreferenceUtils.kt` for status management
+- [x] **Phase 2: Settings & Support**
+    - [x] Update `fragment_settings.xml` with support and Pro sections
+    - [x] Update `SettingsFragment.kt` with link handlers
+- [x] **Phase 3: Format Gating**
+    - [x] Update `FormatAdapter.kt` to show Pro badges
+    - [x] Update `HomeFragment.kt` to enforce Pro gating
 - [x] **Phase 4: Verification**
-    - [x] Build project and verify layout
+    - [x] Verify support links
+    - [x] Verify Pro gating logic

@@ -1,59 +1,43 @@
-# Implementation Plan - Dynamic Detailed Format List
+# Implementation Plan - Monetization & Support Features
 
-Upgrade the simple format selection dropdown to a dynamic, detailed list using `RecyclerView`. This will provide users with more information about each quality option (size, codec, bitrate) in a modern card-based layout.
+Implement a "Pro Version" logic to gate high-quality downloads and add a "Support the Developer" section in settings.
 
 ## User Review Required
 
 > [!IMPORTANT]
-> - I will replace the "Select Quality" dropdown with a full-screen or expanded `RecyclerView` that appears after fetching formats.
-> - Formats will be grouped by type (Video + Audio, Video Only, Audio Only) to improve scannability.
-> - Detailed info like **File Size**, **Video/Audio Codecs**, and **Bitrate** will be displayed if available from `yt-dlp`.
+> - **Payment Integration**: Since this app cannot use Google Play Billing, the "Upgrade to Pro" will be a manual process or a link to a payment page. For this implementation, I will provide a "Simulated Pro" toggle for testing and a link to your support page.
+> - **Pro Gating**: I will gate resolutions above 1080p (e.g., 1440p, 4K, 8K) behind the Pro status.
 
 ## Proposed Changes
 
-### [Component] Home UI
+### [Component] Data Layer
+#### [NEW] [PreferenceUtils.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/PreferenceUtils.kt)
+- Utility to store and retrieve `isPro` status using `SharedPreferences`.
 
-#### [MODIFY] [fragment_home.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/layout/fragment_home.xml)
-- Remove `TextInputLayout` / `AutoCompleteTextView` for format selection.
-- Add a `RecyclerView` with `android:id="@+id/formatRecyclerView"` to display the detailed list.
-- Add a section header system (optional, within adapter) to group formats.
+### [Component] Settings UI
+#### [MODIFY] [fragment_settings.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/layout/fragment_settings.xml)
+- Add a "Pro Membership" card showing current status.
+- Add a "Support the Developer" section with buttons for "Buy Me a Coffee" and "PayPal".
 
-#### [NEW] [item_format.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/layout/item_format.xml)
-- A card-based layout for each format item.
-- Elements:
-    - Quality (e.g., 1080p, 4K)
-    - File Extension icon (MP4, WebM, etc.)
-    - Detailed Info: Codec (H.264, VP9), File Size (MB), FPS.
-    - Type badge (Video+Audio, Audio Only).
+#### [MODIFY] [SettingsFragment.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/SettingsFragment.kt)
+- Handle "Support" button clicks to open browser URLs.
+- (Optional) Add a hidden way to toggle Pro for testing.
 
----
-
-### [Component] Home Logic
-
-#### [NEW] [FormatAdapter.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/FormatAdapter.kt)
-- `RecyclerView.Adapter` to bind `VideoFormat` data to the new layout.
-- Handles selection state visually.
-- Formats size from bytes to MB/GB for readability.
+### [Component] Home & Format Selection
+#### [MODIFY] [FormatAdapter.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/FormatAdapter.kt)
+- Add a "Pro" icon/badge to formats with resolution > 1080p.
+- Pass the `isPro` status to the adapter to dim/disable Pro formats or show the badge.
 
 #### [MODIFY] [HomeFragment.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/HomeFragment.kt)
-- Replace `ArrayAdapter` logic with `FormatAdapter`.
-- Update `fetchFormats` to pass the raw `formats` list to the adapter.
-- Implement a callback from the adapter to update `selectedFormatId` and enable the download button.
-
----
-
-### [Component] Utilities
-
-#### [MODIFY] [DownloadHistoryManager.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/DownloadHistoryManager.kt) (optional)
-- No changes needed here, but ensure `DownloadItem` can still be saved correctly.
+- Check `PreferenceUtils.isPro` when a format is selected.
+- If a Pro format is selected by a non-pro user, show a "Go Pro" dialog instead of allowing the selection.
 
 ## Verification Plan
 
 ### Automated Tests
-- Build check to ensure `RecyclerView` and new adapter are correctly integrated.
+- Build check to ensure no issues with `SharedPreferences` or URL intents.
 
 ### Manual Verification
-1.  Enter a URL and click "Fetch Formats".
-2.  Verify a detailed list appears with clear labels for resolution, size, and type.
-3.  Tap a format and ensure it's visually highlighted.
-4.  Click "Download" and verify the correct format is downloaded.
+1.  **Support Links**: Tap "Buy Me a Coffee" and verify it opens the browser.
+2.  **Pro Gating**: Try to select a 4K video as a non-pro user; verify a dialog appears.
+3.  **Upgrade**: Simulate becoming Pro and verify 4K downloads are now allowed.

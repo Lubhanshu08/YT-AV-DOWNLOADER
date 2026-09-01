@@ -1,6 +1,7 @@
 package com.example.ytdlpdownloader
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ytdlpdownloader.databinding.ItemFormatBinding
@@ -9,6 +10,7 @@ import java.util.Locale
 
 class FormatAdapter(
     private val formats: List<VideoFormat>,
+    private val isPro: Boolean,
     private val onFormatSelected: (VideoFormat) -> Unit
 ) : RecyclerView.Adapter<FormatAdapter.FormatViewHolder>() {
 
@@ -27,7 +29,11 @@ class FormatAdapter(
 
         // Ext & Resolution
         binding.extBadge.text = format.ext?.uppercase(Locale.getDefault()) ?: "N/A"
-        binding.resolutionText.text = if (format.height > 0) "${format.height}p" else "Audio Only"
+        
+        val isHighQuality = format.height > 1080
+        val resolutionStr = if (format.height > 0) "${format.height}p" else "Audio Only"
+        
+        binding.resolutionText.text = if (isHighQuality && !isPro) "$resolutionStr (PRO)" else resolutionStr
 
         // Details
         val fps = if (format.fps > 0) "${format.fps}fps" else ""
@@ -45,6 +51,13 @@ class FormatAdapter(
 
         // Size
         binding.sizeText.text = formatFileSize(format.fileSize)
+
+        // Visual for Pro formats if not pro
+        if (isHighQuality && !isPro) {
+            binding.root.alpha = 0.6f
+        } else {
+            binding.root.alpha = 1.0f
+        }
 
         // Selection handling
         binding.cardView.strokeWidth = if (selectedPosition == position) 4 else 0
