@@ -1,43 +1,30 @@
-# Implementation Plan - Monetization & Support Features
+# Simplify Login Page (Remove 3D Rendering & Fix Colors)
 
-Implement a "Pro Version" logic to gate high-quality downloads and add a "Support the Developer" section in settings.
-
-## User Review Required
-
-> [!IMPORTANT]
-> - **Payment Integration**: Since this app cannot use Google Play Billing, the "Upgrade to Pro" will be a manual process or a link to a payment page. For this implementation, I will provide a "Simulated Pro" toggle for testing and a link to your support page.
-> - **Pro Gating**: I will gate resolutions above 1080p (e.g., 1440p, 4K, 8K) behind the Pro status.
+The user wants a simple, static login page, removing the 3D dynamic rendering (`TiltController`) and applying clean, static colors.
 
 ## Proposed Changes
 
-### [Component] Data Layer
-#### [NEW] [PreferenceUtils.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/PreferenceUtils.kt)
-- Utility to store and retrieve `isPro` status using `SharedPreferences`.
+### 1. Remove 3D Dynamic Rendering Logic
+#### [MODIFY] `MainActivity.kt`
+- Remove all references to `TiltController`.
+- Remove the gyroscope/sensor logic that applies rotation and translation to the `loginCard`, `appTitle`, `blob1`, and `blob2`.
 
-### [Component] Settings UI
-#### [MODIFY] [fragment_settings.xml](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/res/layout/fragment_settings.xml)
-- Add a "Pro Membership" card showing current status.
-- Add a "Support the Developer" section with buttons for "Buy Me a Coffee" and "PayPal".
+#### [DELETE] `TiltController.kt` (Optional but recommended)
+- Since the 3D rendering is being removed entirely, we can safely delete `TiltController.kt` to clean up the codebase.
 
-#### [MODIFY] [SettingsFragment.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/SettingsFragment.kt)
-- Handle "Support" button clicks to open browser URLs.
-- (Optional) Add a hidden way to toggle Pro for testing.
+### 2. Simplify Login & Register UI
+#### [MODIFY] `activity_main.xml`
+- Remove the dynamic 3D visual elements if they are no longer desired (e.g., `blob1`, `blob2` parallax backgrounds), or simply leave them as static background elements. Let's keep the background gradient but remove the floating blobs for a cleaner, simpler look.
+- Update the background gradient or colors to fit the new vibrant Teal/Amber theme (`?attr/colorSurface` or similar).
 
-### [Component] Home & Format Selection
-#### [MODIFY] [FormatAdapter.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/FormatAdapter.kt)
-- Add a "Pro" icon/badge to formats with resolution > 1080p.
-- Pass the `isPro` status to the adapter to dim/disable Pro formats or show the badge.
+#### [MODIFY] `activity_register.xml`
+- Apply the same static, clean design principles. Remove the floating blobs.
 
-#### [MODIFY] [HomeFragment.kt](file:///C:/Users/Lubhanshu%20Bhardwaj/AndroidStudioProjects/YT-AV-DOWNLOADER/app/src/main/java/com/example/ytdlpdownloader/HomeFragment.kt)
-- Check `PreferenceUtils.isPro` when a format is selected.
-- If a Pro format is selected by a non-pro user, show a "Go Pro" dialog instead of allowing the selection.
+### 3. Cleanup Hardcoded UI Styling
+#### [MODIFY] `bg_glass_card.xml` & `bg_input.xml` (if necessary)
+- Ensure the background drawables used for the login cards and inputs look good without the 3D parallax effect, perhaps applying a solid standard Material card style instead of a translucent glassmorphism effect.
 
 ## Verification Plan
-
-### Automated Tests
-- Build check to ensure no issues with `SharedPreferences` or URL intents.
-
-### Manual Verification
-1.  **Support Links**: Tap "Buy Me a Coffee" and verify it opens the browser.
-2.  **Pro Gating**: Try to select a 4K video as a non-pro user; verify a dialog appears.
-3.  **Upgrade**: Simulate becoming Pro and verify 4K downloads are now allowed.
+1. Run the app.
+2. Verify the login screen is completely static when moving the device.
+3. Verify the login and register screens have a clean, simple background that matches the app's theme.

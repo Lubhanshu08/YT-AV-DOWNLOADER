@@ -1,10 +1,13 @@
 package com.example.ytdlpdownloader
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.os.Environment
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -14,6 +17,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.ytdlpdownloader.databinding.FragmentHomeBinding
 import com.yausername.youtubedl_android.YoutubeDL
@@ -33,11 +37,31 @@ class HomeFragment : Fragment() {
     private var videoInfo: VideoInfo? = null
     private var selectedFormatId: String? = null
     private var isVideoOnly: Boolean = false
+    
+    private val progressReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == DownloadService.ACTION_PROGRESS_UPDATE) {
+                val progress = intent.getIntExtra(DownloadService.EXTRA_PROGRESS, 0)
+                val status = intent.getStringExtra(DownloadService.EXTRA_STATUS) ?: ""
+                
+                binding.progressBar.visibility = if (progress in 1..99) View.VISIBLE else View.GONE
+                binding.progressBar.progress = progress
+                binding.statusText.text = status
+                
+                if (progress == 100 || status.startsWith("Error")) {
+                    binding.downloadBtn.isEnabled = true
+                    binding.fetchBtn.isEnabled = true
+                }
+            }
+        }
+    }
 
     private val permissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted) {
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val storageGranted = permissions[Manifest.permission.WRITE_EXTERNAL_STORAGE] ?: (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+        
+        if (storageGranted) {
             val url = binding.urlEditText.text.toString()
             if (url.isNotEmpty() && selectedFormatId != null) {
                 startDownload(url, selectedFormatId!!)
@@ -69,17 +93,40 @@ class HomeFragment : Fragment() {
         }
 
         binding.downloadBtn.setOnClickListener {
-        val url = binding.urlEditText.text.toString()
-        if (url.isNotEmpty() && selectedFormatId != null) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
-                ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            } else {
-                startDownload(url, selectedFormatId!!)
+            val url = binding.urlEditText.text.toString()
+            if (url.isNotEmpty() && selectedFormatId != null) {
+                val permissionsToRequest = mutableListOf<String>()
+                
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && 
+                    ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                    permissionsToRequest.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                }
+                
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    permissionsToRequest.add(Manifest.permission.POST_NOTIFICATIONS)
+                }
+
+                if (permissionsToRequest.isNotEmpty()) {
+                    permissionLauncher.launch(permissionsToRequest.toTypedArray())
+                } else {
+                    startDownload(url, selectedFormatId!!)
+                }
             }
         }
     }
-}
+
+    override fun onResume() {
+        super.onResume()
+        LocalBroadcastManager.getInstance(requireContext())
+            .registerReceiver(progressReceiver, IntentFilter(DownloadService.ACTION_PROGRESS_UPDATE))
+    }
+
+    override fun onPause() {
+        super.onPause()
+        LocalBroadcastManager.getInstance(requireContext())
+            .unregisterReceiver(progressReceiver)
+    }
 
     private fun fetchFormats(url: String) {
         binding.fetchBtn.isEnabled = false
@@ -90,7 +137,10 @@ class HomeFragment : Fragment() {
 
         lifecycleScope.launch(Dispatchers.IO) {
             try {
-                val info = YoutubeDL.getInstance().getInfo(url)
+                val request = YoutubeDLRequest(url).apply {
+                    addOption("--no-playlist")
+                }
+                val info = YoutubeDL.getInstance().getInfo(request)
                 videoInfo = info
                 
                 val formats = info.formats?.filter { it.fileSize > 0 || it.fileSizeApproximate > 0 } ?: emptyList()
@@ -136,70 +186,18 @@ class HomeFragment : Fragment() {
         binding.progressBar.progress = 0
         binding.statusText.text = "Initializing download..."
 
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val request = YoutubeDLRequest(url)
-                val downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                if (!downloadDir.exists()) downloadDir.mkdirs()
-                
-                request.addOption("-o", "${downloadDir.absolutePath}/%(title)s.%(ext)s")
-                
-                val finalFormatId = if (isVideoOnly) "$formatId+bestaudio/best" else formatId
-                request.addOption("-f", finalFormatId)
+        val title = videoInfo?.title ?: "Unknown Video"
+        val ext = videoInfo?.ext ?: "mp4"
 
-                val speedRegex = Pattern.compile("(\\d+\\.?\\d*)([KM]i?B/s)")
-
-                YoutubeDL.getInstance().execute(request) { progress, etaInSeconds, line ->
-                    lifecycleScope.launch(Dispatchers.Main) {
-                        if (progress > 0) {
-                            binding.progressBar.progress = progress.toInt()
-                            
-                            val speedMatcher = speedRegex.matcher(line)
-                            val speed = if (speedMatcher.find()) speedMatcher.group(0) else ""
-                            
-                            val formattedEta = formatEta(etaInSeconds)
-                            
-                            binding.statusText.text = "Downloading: $progress% \nSpeed: $speed | ETA: $formattedEta"
-                        } else {
-                            Log.d("HomeFragment", "yt-dlp: $line")
-                        }
-                    }
-                }
-
-                withContext(Dispatchers.Main) {
-                    binding.statusText.text = "Download complete!\nSaved in: Downloads folder"
-                    binding.downloadBtn.isEnabled = true
-                    binding.fetchBtn.isEnabled = true
-                    binding.progressBar.visibility = View.GONE
-                    
-                    // Save to history
-                    val title = videoInfo?.title ?: "Unknown Video"
-                    val downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                    val ext = videoInfo?.ext ?: "mp4"
-                    val file = File(downloadDir, "$title.$ext")
-                    
-                    DownloadHistoryManager.addDownload(
-                        requireContext(),
-                        DownloadItem(title, url, file.absolutePath, System.currentTimeMillis())
-                    )
-                }
-            } catch (e: Exception) {
-                Log.e("HomeFragment", "Download failed", e)
-                withContext(Dispatchers.Main) {
-                    binding.statusText.text = "Error: ${e.message}"
-                    binding.downloadBtn.isEnabled = true
-                    binding.fetchBtn.isEnabled = true
-                    binding.progressBar.visibility = View.GONE
-                }
-            }
+        val serviceIntent = Intent(requireContext(), DownloadService::class.java).apply {
+            putExtra(DownloadService.EXTRA_URL, url)
+            putExtra(DownloadService.EXTRA_FORMAT_ID, formatId)
+            putExtra(DownloadService.EXTRA_IS_VIDEO_ONLY, isVideoOnly)
+            putExtra(DownloadService.EXTRA_TITLE, title)
+            putExtra(DownloadService.EXTRA_EXT, ext)
         }
-    }
 
-    private fun formatEta(seconds: Long): String {
-        if (seconds <= 0) return "00:00"
-        val m = seconds / 60
-        val s = seconds % 60
-        return String.format(Locale.getDefault(), "%02d:%02d", m, s)
+        ContextCompat.startForegroundService(requireContext(), serviceIntent)
     }
 
     private fun showProDialog() {

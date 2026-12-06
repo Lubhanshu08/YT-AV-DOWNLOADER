@@ -46,11 +46,6 @@ class RegisterActivity : AppCompatActivity() {
 
             binding.appTitle.translationX = roll * 2
             binding.appTitle.translationY = -pitch * 2
-
-            binding.blob1.translationX = -roll * 5
-            binding.blob1.translationY = pitch * 5
-            binding.blob2.translationX = roll * 3
-            binding.blob2.translationY = -pitch * 3
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->

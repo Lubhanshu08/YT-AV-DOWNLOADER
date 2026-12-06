@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark theme colors (Vibrant Teal / Amber) -->
+    <color name="md_theme_dark_primary">#53DBC9</color>
+    <color name="md_theme_dark_onPrimary">#003731</color>
+    <color name="md_theme_dark_primaryContainer">#005048</color>
+    <color name="md_theme_dark_onPrimaryContainer">#74F8E5</color>
+
+    <color name="md_theme_dark_secondary">#B0CCC6</color>
+    <color name="md_theme_dark_onSecondary">#1B3531</color>
+    <color name="md_theme_dark_secondaryContainer">#324B48</color>
+    <color name="md_theme_dark_onSecondaryContainer">#CCE8E2</color>
+
+    <color name="md_theme_dark_tertiary">#ADCAE6</color>
+    <color name="md_theme_dark_onTertiary">#153349</color>
+    <color name="md_theme_dark_tertiaryContainer">#2D4961</color>
+    <color name="md_theme_dark_onTertiaryContainer">#CBE6FF</color>
+
+    <color name="md_theme_dark_error">#FFB4AB</color>
+    <color name="md_theme_dark_errorContainer">#93000A</color>
+    <color name="md_theme_dark_onError">#690005</color>
+    <color name="md_theme_dark_onErrorContainer">#FFDAD6</color>
+
+    <color name="md_theme_dark_background">#191C1B</color>
+    <color name="md_theme_dark_onBackground">#E1E3E1</color>
+    <color name="md_theme_dark_surface">#191C1B</color>
+    <color name="md_theme_dark_onSurface">#E1E3E1</color>
+
+    <color name="md_theme_dark_surfaceVariant">#3F4947</color>
+    <color name="md_theme_dark_onSurfaceVariant">#BEC9C6</color>
+    <color name="md_theme_dark_outline">#899390</color>
+    <color name="md_theme_dark_inverseOnSurface">#191C1B</color>
+    <color name="md_theme_dark_inverseSurface">#E1E3E1</color>
+    <color name="md_theme_dark_inversePrimary">#006A60</color>
+</resources>

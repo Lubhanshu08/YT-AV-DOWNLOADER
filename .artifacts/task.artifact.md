@@ -1,11 +1,7 @@
-- [x] **Phase 1: Data Layer**
-    - [x] Create `PreferenceUtils.kt` for status management
-- [x] **Phase 2: Settings & Support**
-    - [x] Update `fragment_settings.xml` with support and Pro sections
-    - [x] Update `SettingsFragment.kt` with link handlers
-- [x] **Phase 3: Format Gating**
-    - [x] Update `FormatAdapter.kt` to show Pro badges
-    - [x] Update `HomeFragment.kt` to enforce Pro gating
-- [x] **Phase 4: Verification**
-    - [x] Verify support links
-    - [x] Verify Pro gating logic
+- [x] Remove `TiltController` logic from `MainActivity.kt`
+- [x] Remove floating blobs from `activity_main.xml`
+- [x] Remove floating blobs from `activity_register.xml`
+- [x] Update `activity_main.xml` background to theme color
+- [x] Update `activity_register.xml` background to theme color
+- [x] Update `bg_glass_card.xml` to a simple solid card or use standard Material theme
+- [x] Delete `TiltController.kt`

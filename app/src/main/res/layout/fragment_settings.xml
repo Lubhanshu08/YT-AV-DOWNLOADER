@@ -117,14 +117,23 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/supportLayout" />
 
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/darkModeSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Dark Mode"
+            android:textSize="16sp"
+            app:layout_constraintTop_toBottomOf="@id/systemTitle" />
+
         <Button
             android:id="@+id/updateBtn"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:text="Update yt-dlp"
-            app:layout_constraintTop_toBottomOf="@id/systemTitle" />
+            app:layout_constraintTop_toBottomOf="@id/darkModeSwitch" />
 
         <TextView
             android:id="@+id/updateStatusText"
@@ -141,9 +150,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:backgroundTint="#F44336"
+            android:backgroundTint="?attr/colorError"
             android:text="Logout"
-            android:textColor="@android:color/white"
+            android:textColor="?attr/colorOnError"
             app:layout_constraintTop_toBottomOf="@id/updateStatusText" />
 
         <TextView
